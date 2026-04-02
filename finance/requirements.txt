@@ -1,0 +1,14 @@
+# VOLTA Finance — additional dependencies
+# Core VOLTA dependencies (fastapi, uvicorn, requests, pydantic) are already installed
+
+# WebSocket streaming (Binance live prices + Alpaca live trades)
+websockets>=12.0
+
+# Reddit social signals
+praw>=7.7.0
+
+# Google Trends attention signals (no API key needed — free unofficial scraper)
+pytrends>=4.9.2
+
+# Optional: Tavily for enhanced web search signals
+# tavily-python>=0.3.0

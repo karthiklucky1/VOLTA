@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLTA Finance</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070f16'/%3E%3Cpath d='M12 41L24 19L33 34L42 26L52 42' fill='none' stroke='%2322c55e' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #071018;
+      --bg-soft: #0c1821;
+      --panel: rgba(10, 22, 31, 0.92);
+      --panel-strong: rgba(12, 26, 36, 0.98);
+      --border: rgba(148, 163, 184, 0.12);
+      --text: #ebf4f8;
+      --muted: #8ca5b3;
+      --faint: #617b89;
+      --green: #22c55e;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --cyan: #22d3ee;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "SF Pro Display", "Segoe UI", Inter, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 26%),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 28%),
+        linear-gradient(180deg, #050d14 0%, #08131b 48%, #071018 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .page {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand-panel {
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.02)),
+        linear-gradient(180deg, rgba(59, 130, 246, 0.06), transparent 50%),
+        var(--panel-strong);
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .brand-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin: 0 0 6px;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 640px;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      min-height: 116px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .stat-sub {
+      margin-top: 8px;
+      color: var(--faint);
+      font-size: 13px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 140ms ease;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(59, 130, 246, 0.14));
+      border-color: rgba(34, 197, 94, 0.26);
+    }
+
+    .filter-btn:hover { transform: translateY(-1px); }
+
+    .watchlist-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      gap: 18px;
+    }
+
+    .main-stack,
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .section {
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-card {
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(59, 130, 246, 0.08), transparent 45%),
+        linear-gradient(180deg, rgba(34, 197, 94, 0.06), transparent 52%),
+        var(--panel-strong);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .hero-symbol {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin: 0 0 8px;
+    }
+
+    .hero-summary {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .prob-grid,
+    .mini-metrics {
+      display: grid;
+      gap: 10px;
+    }
+
+    .prob-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 14px;
+    }
+
+    .mini-metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mini-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mini-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .mini-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .driver-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .driver-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border-left: 3px solid rgba(34, 197, 94, 0.5);
+      color: #d8e7ee;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .warning-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      color: #f7d59b;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 140ms ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), #16a34a);
+      color: #041108;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.08);
+      color: #ffc0ca;
+      border: 1px solid rgba(244, 63, 94, 0.24);
+    }
+
+    .signal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .signal-item {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: 140ms ease;
+    }
+
+    .signal-item:hover { transform: translateY(-1px); }
+
+    .signal-item.active {
+      border-color: rgba(59, 130, 246, 0.28);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(255, 255, 255, 0.03));
+    }
+
+    .signal-head,
+    .signal-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .signal-head { margin-bottom: 10px; }
+    .signal-foot { margin-top: 12px; }
+
+    .graph-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .graph-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .graph-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .graph-symbol {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .graph-price {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .news-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .news-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .news-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .media-tag {
+      color: #c7f9d8;
+      background: rgba(34, 197, 94, 0.10);
+      border: 1px solid rgba(34, 197, 94, 0.18);
+    }
+
+    .article-tag {
+      color: #d7e8ef;
+      background: rgba(59, 130, 246, 0.10);
+      border: 1px solid rgba(59, 130, 246, 0.18);
+    }
+
+    .simple-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .simple-table th,
+    .simple-table td {
+      text-align: left;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+
+    .simple-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .ledger-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ledger-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+    }
+
+    .toast.success {
+      border-color: rgba(34, 197, 94, 0.28);
+      color: #b3f1c8;
+    }
+
+    .toast.error {
+      border-color: rgba(244, 63, 94, 0.28);
+      color: #ffcad3;
+    }
+
+    @media (max-width: 1180px) {
+      .topbar,
+      .layout,
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .page { padding: 14px; }
+      .stats-grid,
+      .graph-grid,
+      .mini-metrics,
+      .prob-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-row,
+      .section-head,
+      .signal-head,
+      .signal-foot {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useCallback, useEffect, useMemo, useState } = React;
+
+    const API = `${window.location.origin}/api`;
+    const WS_URL = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws/signals`;
+
+    const fmtMoney = (value) => {
+      if (value == null || Number.isNaN(Number(value))) return '—';
+      const num = Number(value);
+      if (Math.abs(num) >= 1000) {
+        return num.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      }
+      if (Math.abs(num) >= 1) {
+        return num.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return `$${num.toFixed(4)}`;
+    };
+
+    const fmtProb = (value) => `${Math.round((Number(value) || 0) * 100)}%`;
+    const fmtMove = (value) => value == null ? '—' : `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(1)}%`;
+    const fmtPct = (value) => value == null ? '—' : `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(2)}%`;
+    const fmtRatioPct = (value) => value == null ? '—' : `${Number(value) >= 0 ? '+' : ''}${(Number(value) * 100).toFixed(2)}%`;
+    const fmtCompact = (value) => value == null ? '—' : Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value));
+    const horizonLabel = (hours) => hours === 1 ? '1 Hour' : hours === 24 ? '1 Day' : hours === 168 ? '1 Week' : `${hours}h`;
+    const biasColor = (bias) => bias === 'bullish' ? '#22c55e' : bias === 'bearish' ? '#f43f5e' : '#f59e0b';
+    const biasIcon = (bias) => bias === 'bullish' ? '▲' : bias === 'bearish' ? '▼' : '■';
+
+    function timeAgo(iso) {
+      if (!iso) return 'just now';
+      const diff = Math.max(0, Date.now() - new Date(iso).getTime());
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return '';
+      }
+    }
+
+    function isVideoItem(item) {
+      const url = (item?.url || '').toLowerCase();
+      const title = (item?.title || '').toLowerCase();
+      return (
+        url.includes('youtube.com') ||
+        url.includes('youtu.be') ||
+        url.includes('vimeo.com') ||
+        url.includes('/video/') ||
+        title.includes('video') ||
+        title.includes('watch') ||
+        title.includes('interview') ||
+        title.includes('live')
+      );
+    }
+
+    function Sparkline({ history = [], color = '#22c55e' }) {
+      const points = history.map((h) => Number(h.price)).filter((n) => Number.isFinite(n));
+      if (points.length < 2) {
+        return (
+          <svg width="100%" height="54" viewBox="0 0 180 54">
+            <line x1="0" y1="27" x2="180" y2="27" stroke="rgba(255,255,255,0.12)" strokeDasharray="4 5" />
+          </svg>
+        );
+      }
+
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const range = Math.max(max - min, 1e-6);
+      const step = 180 / Math.max(points.length - 1, 1);
+      const d = points.map((value, index) => {
+        const x = index * step;
+        const y = 46 - ((value - min) / range) * 36;
+        return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+      }).join(' ');
+
+      return (
+        <svg width="100%" height="54" viewBox="0 0 180 54" preserveAspectRatio="none">
+          <path d={d} fill="none" stroke={color} strokeWidth="2.8" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    function ProjectionChart({ signal, price }) {
+      if (!signal) return null;
+      const current = Number(price?.price || 0) || 1;
+      const expected = Number(signal.expected_move_pct || 0);
+      const ci = Math.abs(Number(signal.move_ci_pct || 0));
+      const target = current * (1 + expected / 100);
+      const upper = current * (1 + (expected + ci) / 100);
+      const lower = current * (1 + (expected - ci) / 100);
+      const floor = Math.min(current, lower, target);
+      const ceil = Math.max(current, upper, target);
+      const range = Math.max(ceil - floor, current * 0.01);
+      const scaleY = (value) => 120 - ((value - floor) / range) * 92;
+      const tone = biasColor(signal.bias);
+
+      return (
+        <div className="mini-card">
+          <div className="mini-label">Projected Stock Path</div>
+          <svg width="100%" height="136" viewBox="0 0 360 136">
+            <defs>
+              <linearGradient id="projectionBand" x1="0" x2="1">
+                <stop offset="0%" stopColor={tone} stopOpacity="0.08" />
+                <stop offset="100%" stopColor={tone} stopOpacity="0.28" />
+              </linearGradient>
+            </defs>
+            <line x1="34" y1="120" x2="334" y2="120" stroke="rgba(255,255,255,0.10)" />
+            <line x1="34" y1={scaleY(current)} x2="334" y2={scaleY(current)} stroke="rgba(255,255,255,0.08)" strokeDasharray="5 5" />
+            <path d={`M 54 ${scaleY(lower)} L 308 ${scaleY(upper)} L 308 ${scaleY(lower)} Z`} fill="url(#projectionBand)" />
+            <path d={`M 54 ${scaleY(current)} L 308 ${scaleY(target)}`} fill="none" stroke={tone} strokeWidth="4" strokeLinecap="round" />
+            <circle cx="54" cy={scaleY(current)} r="6" fill="#dbeafe" />
+            <circle cx="308" cy={scaleY(target)} r="7" fill={tone} />
+            <text x="36" y="18" fill="#8ca5b3" fontSize="11">Current</text>
+            <text x="264" y="18" fill="#8ca5b3" fontSize="11">Expected</text>
+            <text x="34" y="133" fill="#8ca5b3" fontSize="11">{fmtMoney(current)}</text>
+            <text x="260" y="133" fill={tone} fontSize="11">{fmtMoney(target)}</text>
+          </svg>
+          <div className="mini-metrics">
+            <div className="mini-card">
+              <div className="mini-label">Expected Move</div>
+              <div className="mini-value" style={{ color: tone }}>{fmtMove(signal.expected_move_pct)}</div>
+            </div>
+            <div className="mini-card">
+              <div className="mini-label">Confidence Band</div>
+              <div className="mini-value">{fmtMove(signal.move_ci_pct)}</div>
+            </div>
+            <div className="mini-card">
+              <div className="mini-label">Expected Value</div>
+              <div className="mini-value" style={{ color: signal.expected_value >= 0 ? '#22c55e' : '#f43f5e' }}>
+                {fmtPct((signal.expected_value || 0) * 100)}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function SignalHero({ signal, price, busy, isPaper, onApprove, onReject }) {
+      if (!signal) {
+        return (
+          <div className="panel hero-card">
+            <div className="empty-state">
+              <div style={{ fontSize: 44, marginBottom: 10 }}>📡</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#d7e5eb' }}>Waiting for signals</div>
+              <div style={{ marginTop: 8 }}>VOLTA will show the strongest signal here with price graph, drivers, and action buttons.</div>
+            </div>
+          </div>
+        );
+      }
+
+      const tone = biasColor(signal.bias);
+      const canApprove = signal.state === 'pending' && signal.can_approve !== false;
+      const queueMode = signal.approval_mode === 'queue_for_open';
+      const strongestProb = signal.up_prob > signal.down_prob ? signal.up_prob : signal.down_prob;
+
+      return (
+        <div className="panel hero-card">
+          <div className="hero-grid">
+            <div>
+              <div className="section-title">Selected Signal</div>
+              <h1 className="hero-symbol" style={{ color: tone }}>{biasIcon(signal.bias)} {signal.symbol}</h1>
+              <div className="hero-summary">
+                VOLTA expects a <strong style={{ color: tone }}>{signal.bias}</strong> move over the next {horizonLabel(signal.horizon_hours).toLowerCase()}.
+                This view is simplified to show only the action, the projected move, and the strongest reasons.
+              </div>
+              <div className="meta-row">
+                <span className="pill">{signal.asset_class}</span>
+                <span className="pill">{horizonLabel(signal.horizon_hours)}</span>
+                <span className="pill">Confidence {fmtProb(signal.confidence)}</span>
+                <span className="pill">Live Price {fmtMoney(price?.price)}</span>
+                <span className="pill">{signal.state}</span>
+                {(signal.modality_tags || []).map((tag) => (
+                  <span className="pill" key={tag}>{tag}</span>
+                ))}
+              </div>
+
+              <div className="prob-grid">
+                <div className="mini-card">
+                  <div className="mini-label">Up</div>
+                  <div className="mini-value" style={{ color: '#22c55e' }}>{fmtProb(signal.up_prob)}</div>
+                </div>
+                <div className="mini-card">
+                  <div className="mini-label">Down</div>
+                  <div className="mini-value" style={{ color: '#f43f5e' }}>{fmtProb(signal.down_prob)}</div>
+                </div>
+                <div className="mini-card">
+                  <div className="mini-label">Signal Strength</div>
+                  <div className="mini-value" style={{ color: tone }}>{fmtProb(strongestProb)}</div>
+                </div>
+              </div>
+
+              <div className="driver-list">
+                {(signal.top_drivers || []).slice(0, 3).map((driver, index) => (
+                  <div className="driver-item" key={`${driver}-${index}`}>{driver}</div>
+                ))}
+                {(!signal.top_drivers || signal.top_drivers.length === 0) ? (
+                  <div className="driver-item" style={{ borderLeftColor: 'rgba(148, 163, 184, 0.4)' }}>
+                    No attached text driver. This signal is likely momentum or price-action driven.
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="action-row">
+                {signal.state === 'pending' ? (
+                  <>
+                    <button className="btn btn-danger" onClick={onReject} disabled={busy}>Reject</button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={onApprove}
+                      disabled={busy || !canApprove}
+                      title={!canApprove ? (signal.execution_error || 'This signal cannot be executed right now.') : (queueMode ? `Queue for next open at ${signal.execute_at || 'market open'}` : '')}
+                    >
+                      {queueMode ? 'Queue for Open' : `Approve ${isPaper !== false ? '(Paper)' : '(Live)'}`}
+                    </button>
+                  </>
+                ) : (
+                  <span className="badge">{signal.state}</span>
+                )}
+              </div>
+
+              {queueMode && signal.state === 'pending' ? (
+                <div className="warning-note">
+                  Market is closed. If you approve this stock signal now, VOLTA will queue it for the next market open at {signal.execute_at ? new Date(signal.execute_at).toLocaleString() : 'market open'}.
+                </div>
+              ) : null}
+
+              {!canApprove && signal.state === 'pending' ? (
+                <div className="warning-note">
+                  {signal.execution_error || 'This signal cannot be executed right now.'}
+                </div>
+              ) : null}
+            </div>
+
+            <ProjectionChart signal={signal} price={price} />
+          </div>
+        </div>
+      );
+    }
+
+    function SignalList({ signals, selectedSignalId, busySignalId, isPaper, onSelect, onApprove, onReject }) {
+      return (
+        <div className="panel section">
+          <div className="section-head">
+            <h2 className="section-title">Signal Queue</h2>
+            <div className="subtle">{signals.length} visible</div>
+          </div>
+          {signals.length ? (
+            <div className="signal-list">
+              {signals.map((signal) => {
+                const tone = biasColor(signal.bias);
+                const canApprove = signal.state === 'pending' && signal.can_approve !== false;
+                const queueMode = signal.approval_mode === 'queue_for_open';
+                return (
+                  <div
+                    key={signal.signal_id}
+                    className={`signal-item ${selectedSignalId === signal.signal_id ? 'active' : ''}`}
+                    onClick={() => onSelect(signal.signal_id)}
+                  >
+                    <div className="signal-head">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                        <div style={{ fontSize: 24, fontWeight: 800, color: tone }}>
+                          {biasIcon(signal.bias)} {signal.symbol}
+                        </div>
+                        <span className="pill">{signal.bias}</span>
+                        <span className="pill">{horizonLabel(signal.horizon_hours)}</span>
+                        {(signal.modality_tags || []).slice(0, 2).map((tag) => (
+                          <span className="pill" key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                      <div className="subtle">{timeAgo(signal.created_at)}</div>
+                    </div>
+
+                    <div className="signal-foot">
+                      <div className="subtle">
+                        Confidence <strong style={{ color: tone }}>{fmtProb(signal.confidence)}</strong> ·
+                        Move <strong> {fmtMove(signal.expected_move_pct)}</strong> ·
+                        EV <strong style={{ color: signal.expected_value >= 0 ? '#22c55e' : '#f43f5e' }}> {fmtPct((signal.expected_value || 0) * 100)}</strong>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        {signal.state === 'pending' ? (
+                          <>
+                            <button className="btn btn-danger" onClick={(event) => { event.stopPropagation(); onReject(signal.signal_id); }} disabled={busySignalId === signal.signal_id}>
+                              Reject
+                            </button>
+                            <button
+                              className="btn btn-primary"
+                              onClick={(event) => { event.stopPropagation(); onApprove(signal.signal_id); }}
+                              disabled={busySignalId === signal.signal_id || !canApprove}
+                              title={!canApprove ? (signal.execution_error || 'This signal cannot be executed right now.') : (queueMode ? `Queue for next open at ${signal.execute_at || 'market open'}` : '')}
+                            >
+                              {queueMode ? 'Queue for Open' : `Approve ${isPaper !== false ? '(Paper)' : '(Live)'}`}
+                            </button>
+                          </>
+                        ) : (
+                          <span className="badge">{signal.state}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="empty-state">No signals in this view yet.</div>
+          )}
+        </div>
+      );
+    }
+
+    function StockGraphs({ prices, watchlist, setWatchlist }) {
+      const options = [
+        ['leaders', 'Top Movers'],
+        ['mega', 'Mega Caps'],
+        ['semis', 'Semis'],
+        ['portfolio', 'Portfolio'],
+      ];
+      return (
+        <div className="panel section">
+          <div className="section-head">
+            <h2 className="section-title">Stock Graphs</h2>
+            <div className="subtle">{prices.length} stock charts</div>
+          </div>
+          <div className="watchlist-row">
+            {options.map(([value, label]) => (
+              <button key={value} className={`filter-btn ${watchlist === value ? 'active' : ''}`} onClick={() => setWatchlist(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {prices.length ? (
+            <div className="graph-grid">
+              {prices.map((price) => {
+                const tone = Number(price.change_24h_pct || 0) >= 0 ? '#22c55e' : '#f43f5e';
+                return (
+                  <div key={price.symbol} className="graph-card">
+                    <div className="graph-top">
+                      <div>
+                        <div className="graph-symbol">{price.symbol}</div>
+                        <div className="subtle">{price.asset_class.toUpperCase()}</div>
+                      </div>
+                      <div>
+                        <div className="graph-price">{fmtMoney(price.price)}</div>
+                        <div className="subtle" style={{ color: tone, fontWeight: 700 }}>{fmtPct(price.change_24h_pct)}</div>
+                      </div>
+                    </div>
+                    <Sparkline history={price.history} color={tone} />
+                    <div className="signal-foot" style={{ marginTop: 8 }}>
+                      <div className="subtle">1h {fmtPct(price.change_1h_pct)}</div>
+                      <div className="subtle">Vol {fmtCompact(price.volume_24h)}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="empty-state">No stock price history yet.</div>
+          )}
+        </div>
+      );
+    }
+
+    function NewsMedia({ items }) {
+      return (
+        <div className="panel section">
+          <div className="section-head">
+            <h2 className="section-title">News & Media</h2>
+            <div className="subtle">{items.length} live items</div>
+          </div>
+          {items.length ? (
+            <div className="news-list">
+              {items.map((item) => {
+                const video = isVideoItem(item);
+                const tone = Number(item.sentiment || 0) > 0.12 ? '#22c55e' : Number(item.sentiment || 0) < -0.12 ? '#f43f5e' : '#8ca5b3';
+                return (
+                  <a key={item.event_id} href={item.url || '#'} target="_blank" rel="noreferrer" className="news-card">
+                    <div className="news-top">
+                      <span className={`pill ${video ? 'media-tag' : 'article-tag'}`}>{video ? 'Video / Media' : 'Article'}</span>
+                      <span className="subtle" style={{ color: tone, fontWeight: 700 }}>{fmtPct((item.sentiment || 0) * 100)}</span>
+                    </div>
+                    <div className="news-title">{item.title}</div>
+                    <div className="news-meta">
+                      <span>{getDomain(item.url) || item.source}</span>
+                      <span>Tier {item.source_tier}</span>
+                      <span>{timeAgo(item.timestamp)}</span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="empty-state">No live news items yet.</div>
+          )}
+        </div>
+      );
+    }
+
+    function PortfolioPanel({ portfolio, trades }) {
+      const positions = portfolio?.positions || [];
+      const broker = portfolio?.broker || {};
+      const paper = portfolio?.paper || {};
+      const openTrades = trades?.open || [];
+      const recentTrades = trades?.recent || [];
+
+      return (
+        <div className="panel section">
+          <div className="section-head">
+            <h2 className="section-title">Portfolio & Trades</h2>
+            <div className="subtle">{portfolio?.is_paper !== false ? 'Paper mode' : 'Live mode'}</div>
+          </div>
+
+          <div className="stats-grid" style={{ marginBottom: 16 }}>
+            <div className="mini-card">
+              <div className="mini-label">Buying Power</div>
+              <div className="mini-value">{fmtMoney(broker.buying_power || 0)}</div>
+            </div>
+            <div className="mini-card">
+              <div className="mini-label">Open Positions</div>
+              <div className="mini-value">{positions.length}</div>
+            </div>
+            <div className="mini-card">
+              <div className="mini-label">Open Paper Trades</div>
+              <div className="mini-value">{openTrades.length}</div>
+            </div>
+            <div className="mini-card">
+              <div className="mini-label">Paper Total P&amp;L</div>
+              <div className="mini-value" style={{ color: Number(paper.total_pnl_usd || 0) >= 0 ? '#22c55e' : '#f43f5e' }}>
+                {fmtMoney(paper.total_pnl_usd || 0)}
+              </div>
+              <div className="subtle">
+                Realized {fmtMoney(paper.realized_pnl_usd || 0)} · Unrealized {fmtMoney(paper.unrealized_pnl_usd || 0)}
+              </div>
+            </div>
+          </div>
+
+          <div className="section-head" style={{ marginTop: 4 }}>
+            <h2 className="section-title">Broker Positions</h2>
+            <div className="subtle">Live Alpaca state</div>
+          </div>
+          {positions.length ? (
+            <table className="simple-table">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Value</th>
+                  <th>P&L</th>
+                </tr>
+              </thead>
+              <tbody>
+                {positions.slice(0, 6).map((position) => (
+                  <tr key={position.symbol}>
+                    <td>
+                      <strong>{position.symbol}</strong>
+                      <div className="subtle">{position.side}</div>
+                    </td>
+                    <td>{fmtMoney(position.market_value)}</td>
+                    <td style={{ color: Number(position.unrealized_pl || 0) >= 0 ? '#22c55e' : '#f43f5e' }}>
+                      <div>{fmtMoney(position.unrealized_pl)}</div>
+                      <div className="subtle">{fmtRatioPct(position.unrealized_plpc)}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="empty-state">No broker positions yet.</div>
+          )}
+
+          <div className="section-head" style={{ marginTop: 18 }}>
+            <h2 className="section-title">Trade Ledger</h2>
+            <div className="subtle">{recentTrades.length} recent entries</div>
+          </div>
+          {recentTrades.length ? (
+            <div className="ledger-stack">
+              {recentTrades.slice(0, 6).map((trade) => (
+                <div className="ledger-item" key={trade.trade_id}>
+                  <div className="signal-head">
+                    <strong>{trade.symbol}</strong>
+                    <span className="badge">{trade.status}</span>
+                  </div>
+                  <div className="subtle">{trade.direction} · {fmtMoney(trade.position_size)} · {fmtMoney(trade.entry_price)}</div>
+                  <div className="subtle" style={{ marginTop: 6 }}>
+                    {trade.pnl_usd != null
+                      ? `${fmtMoney(trade.pnl_usd)} · ${fmtPct(trade.pnl_pct)}`
+                      : `${fmtMoney(trade.unrealized_pnl_usd || 0)} · ${fmtPct(trade.unrealized_pnl_pct)} unrealized`}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">No trade history yet.</div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [dashboard, setDashboard] = useState({
+        signals: [],
+        portfolio: { broker: {}, paper: {}, positions: [], open_trades: [], is_paper: true },
+        trades: { open: [], recent: [] },
+        accuracy: { accuracy_by_horizon: {}, signal_stats: {} },
+        prices: [],
+        news: [],
+      });
+      const [filter, setFilter] = useState('all');
+      const [selectedSignalId, setSelectedSignalId] = useState(null);
+      const [connected, setConnected] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [busySignalId, setBusySignalId] = useState(null);
+      const [watchlist, setWatchlist] = useState('leaders');
+
+      const fetchDashboard = useCallback(async () => {
+        const response = await fetch(`${API}/dashboard`);
+        if (!response.ok) throw new Error('Dashboard fetch failed');
+        const data = await response.json();
+        setDashboard(data);
+      }, []);
+
+      useEffect(() => {
+        fetchDashboard().catch((error) => {
+          console.error(error);
+          setToast({ tone: 'error', text: 'Failed to load dashboard data.' });
+        });
+
+        const interval = setInterval(() => {
+          fetchDashboard().catch((error) => console.error(error));
+        }, 10000);
+
+        const ws = new WebSocket(WS_URL);
+        ws.onopen = () => setConnected(true);
+        ws.onclose = () => setConnected(false);
+        ws.onerror = () => setConnected(false);
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (['new_signal', 'existing_signal', 'signal_executed', 'signal_rejected'].includes(msg.type)) {
+            fetchDashboard().catch((error) => console.error(error));
+          }
+        };
+
+        return () => {
+          clearInterval(interval);
+          ws.close();
+        };
+      }, [fetchDashboard]);
+
+      useEffect(() => {
+        if (!toast) return undefined;
+        const timer = setTimeout(() => setToast(null), 4000);
+        return () => clearTimeout(timer);
+      }, [toast]);
+
+      const allSignals = dashboard.signals || [];
+      const filteredSignals = allSignals.filter((signal) => {
+        if (filter === 'actionable') return signal.is_actionable && signal.state === 'pending' && signal.can_execute !== false;
+        if (filter === 'pending') return signal.state === 'pending';
+        if (filter === 'approved') return signal.state === 'approved';
+        if (filter === 'executed') return signal.state === 'executed';
+        if (filter === 'rejected') return signal.state === 'rejected';
+        return true;
+      });
+
+      useEffect(() => {
+        if (!filteredSignals.length) {
+          setSelectedSignalId(null);
+          return;
+        }
+        const present = filteredSignals.some((signal) => signal.signal_id === selectedSignalId);
+        if (!present) setSelectedSignalId(filteredSignals[0].signal_id);
+      }, [filteredSignals, selectedSignalId]);
+
+      const selectedSignal = filteredSignals.find((signal) => signal.signal_id === selectedSignalId) || filteredSignals[0] || null;
+
+      const priceMap = useMemo(
+        () => Object.fromEntries((dashboard.prices || []).map((price) => [price.symbol, price])),
+        [dashboard.prices]
+      );
+      const selectedPrice = selectedSignal ? priceMap[selectedSignal.symbol] : null;
+
+      const stockPrices = useMemo(() => {
+        const allStocks = (dashboard.prices || [])
+          .filter((price) => price.asset_class === 'stock')
+          .sort((a, b) => Math.abs(Number(b.change_24h_pct || 0)) - Math.abs(Number(a.change_24h_pct || 0)));
+
+        const groups = {
+          mega: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA'],
+          semis: ['NVDA', 'AVGO', 'AMD', 'INTC', 'QCOM', 'LRCX', 'KLAC', 'TXN', 'ADI', 'MU'],
+          portfolio: (dashboard.portfolio?.positions || []).map((position) => position.symbol),
+        };
+
+        if (watchlist === 'leaders') {
+          return allStocks.slice(0, 6);
+        }
+
+        const allowed = new Set(groups[watchlist] || []);
+        const selected = allStocks.filter((price) => allowed.has(price.symbol));
+        return (selected.length ? selected : allStocks).slice(0, 6);
+      }, [dashboard.prices, dashboard.portfolio, watchlist]);
+
+      const mediaItems = useMemo(() => {
+        const items = [...(dashboard.news || [])];
+        items.sort((a, b) => {
+          const videoDelta = Number(isVideoItem(b)) - Number(isVideoItem(a));
+          if (videoDelta) return videoDelta;
+          return new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime();
+        });
+        return items.slice(0, 8);
+      }, [dashboard.news]);
+
+      const counts = useMemo(() => {
+        const byState = dashboard.accuracy?.signal_stats?.by_state || {};
+        return {
+          all: allSignals.length,
+          actionable: allSignals.filter((signal) => signal.is_actionable && signal.state === 'pending' && signal.can_execute !== false).length,
+          pending: byState.pending || allSignals.filter((signal) => signal.state === 'pending').length,
+          approved: byState.approved || allSignals.filter((signal) => signal.state === 'approved').length,
+          executed: byState.executed || allSignals.filter((signal) => signal.state === 'executed').length,
+          rejected: byState.rejected || allSignals.filter((signal) => signal.state === 'rejected').length,
+        };
+      }, [allSignals, dashboard.accuracy]);
+
+      async function mutateSignal(signalId, action) {
+        setBusySignalId(signalId);
+        try {
+          const response = await fetch(`${API}/signals/${signalId}/${action}`, { method: 'POST' });
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload.detail || payload.error || `Failed to ${action} signal`);
+          }
+          if (action === 'approve' && !['executed', 'queued_for_open'].includes(payload.status)) {
+            throw new Error(payload.error || 'Signal approval did not result in a broker execution.');
+          }
+          setToast({
+            tone: 'success',
+            text: action === 'approve'
+              ? (payload.status === 'queued_for_open'
+                  ? `${payload.symbol || 'Signal'} queued for next market open.`
+                  : `${payload.symbol || 'Signal'} approved${payload.is_paper ? ' in paper mode' : ''}.`)
+              : 'Signal rejected.',
+          });
+          await fetchDashboard();
+        } catch (error) {
+          console.error(error);
+          setToast({ tone: 'error', text: error.message || `Failed to ${action} signal.` });
+        } finally {
+          setBusySignalId(null);
+        }
+      }
+
+      return (
+        <div className="page">
+          <div className="topbar">
+            <div className="panel brand-panel">
+              <div className="brand-row">
+                <div>
+                  <h1 className="brand-title">VOLTA Finance</h1>
+                  <div className="brand-subtitle">
+                    Clean trading dashboard for signals, stock graphs, live news, and paper approvals.
+                    The focus view always shows the best signal first.
+                  </div>
+                </div>
+                <div className="badge">{dashboard.portfolio?.is_paper !== false ? 'Paper Mode' : 'Live Mode'}</div>
+              </div>
+              <div className="status-pills">
+                <span className="pill">
+                  <span className="dot" style={{ color: connected ? '#22c55e' : '#f43f5e', background: connected ? '#22c55e' : '#f43f5e' }} />
+                  {connected ? 'Realtime Connected' : 'Reconnecting'}
+                </span>
+                <span className="pill">Portfolio {fmtMoney(dashboard.portfolio?.broker?.portfolio_value || dashboard.portfolio?.broker?.equity || 0)}</span>
+                <span className="pill">Actionable {counts.actionable}</span>
+                <span className="pill">Open Trades {(dashboard.trades?.open || []).length}</span>
+              </div>
+            </div>
+
+            <div className="stats-grid">
+              <div className="panel stat-card">
+                <div className="stat-label">Buying Power</div>
+                <div className="stat-value">{fmtMoney(dashboard.portfolio?.broker?.buying_power || 0)}</div>
+                <div className="stat-sub">Cash {fmtMoney(dashboard.portfolio?.broker?.cash || 0)}</div>
+              </div>
+              <div className="panel stat-card">
+                <div className="stat-label">Pending Signals</div>
+                <div className="stat-value">{counts.pending}</div>
+                <div className="stat-sub">{counts.executed} executed</div>
+              </div>
+              <div className="panel stat-card">
+                <div className="stat-label">Paper P&amp;L</div>
+                <div className="stat-value" style={{ color: Number(dashboard.portfolio?.paper?.total_pnl_usd || 0) >= 0 ? '#22c55e' : '#f43f5e' }}>
+                  {fmtMoney(dashboard.portfolio?.paper?.total_pnl_usd || 0)}
+                </div>
+                <div className="stat-sub">{fmtPct(dashboard.portfolio?.paper?.total_pnl_pct || 0)}</div>
+              </div>
+              <div className="panel stat-card">
+                <div className="stat-label">News Feed</div>
+                <div className="stat-value">{mediaItems.length}</div>
+                <div className="stat-sub">Live media items</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="filter-row">
+            {[
+              ['all', 'All', counts.all],
+              ['actionable', 'Actionable', counts.actionable],
+              ['pending', 'Pending', counts.pending],
+              ['approved', 'Queued', counts.approved],
+              ['executed', 'Executed', counts.executed],
+              ['rejected', 'Rejected', counts.rejected],
+            ].map(([value, label, count]) => (
+              <button key={value} className={`filter-btn ${filter === value ? 'active' : ''}`} onClick={() => setFilter(value)}>
+                <span>{label}</span>
+                <span className="badge">{count}</span>
+              </button>
+            ))}
+          </div>
+
+          {toast ? <div className={`toast ${toast.tone}`}>{toast.text}</div> : null}
+
+          <div className="layout">
+            <div className="main-stack">
+              <SignalHero
+                signal={selectedSignal}
+                price={selectedPrice}
+                busy={busySignalId === selectedSignal?.signal_id}
+                isPaper={dashboard.portfolio?.is_paper !== false}
+                onApprove={() => mutateSignal(selectedSignal.signal_id, 'approve')}
+                onReject={() => mutateSignal(selectedSignal.signal_id, 'reject')}
+              />
+
+              <SignalList
+                signals={filteredSignals}
+                selectedSignalId={selectedSignal?.signal_id}
+                busySignalId={busySignalId}
+                isPaper={dashboard.portfolio?.is_paper !== false}
+                onSelect={setSelectedSignalId}
+                onApprove={(signalId) => mutateSignal(signalId, 'approve')}
+                onReject={(signalId) => mutateSignal(signalId, 'reject')}
+              />
+            </div>
+
+            <div className="side-stack">
+              <StockGraphs prices={stockPrices} watchlist={watchlist} setWatchlist={setWatchlist} />
+              <NewsMedia items={mediaItems} />
+              <PortfolioPanel portfolio={dashboard.portfolio} trades={dashboard.trades} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
